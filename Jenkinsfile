@@ -4,6 +4,10 @@ pipeline {
     environment {
         IMAGE_NAME = "tasknexus"
         IMAGE_TAG = "latest"
+
+        SECRET_KEY = "tasknexus-ci-secret"
+        MONGO_URI = "mongodb://tasknexus-mongodb:27017/"
+        DATABASE_NAME = "tasknexus_test"
     }
 
     stages {
