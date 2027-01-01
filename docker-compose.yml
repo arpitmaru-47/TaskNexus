@@ -1,0 +1,30 @@
+services:
+ 
+  backend:
+    build: .
+    container_name: tasknexus-backend 
+    ports:
+      - "5000:5000"
+    environment:
+      SECRET_KEY: tasknexus-development-secret 
+      MONGO_URI: mongodb://mongodb:27017/
+      DATABASE_NAME: tasknexus 
+    depends_on:
+      mongodb:
+        condition: service_healthy 
+    restart: unless-stopped 
+
+  mongodb:
+    image: mongo:8.0
+    container_name: tasknexus-mongodb 
+    volumes:
+      - mongo_data:/data/db 
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s 
+      retries: 5 
+    restart: unless-stopped 
+
+volumes:
+  mongo_data:
