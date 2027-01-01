@@ -27,7 +27,7 @@ pipeline {
         stage('Run Tests') {
             steps {
                 sh '''
-                    .venv/bin/activate
+                    . venv/bin/activate
                     pytest -v 
                 '''
             }
