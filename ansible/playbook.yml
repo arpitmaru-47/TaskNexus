@@ -1,0 +1,47 @@
+---
+- name: Configure Nginx for TaskNexus
+  hosts: local
+  become: true
+
+  tasks:
+    - name: Update apt package cache 
+      ansible.builtin.apt:
+        update_cache: true 
+        cache_valid_time: 3600
+
+    - name: Install Nginx 
+      ansible.builtin.apt:
+        name: nginx 
+        state: present 
+
+    - name: Copy TaskNexus Nginx configuration
+      ansible.builtin.copy:
+        src: nginx.conf 
+        dest: /etc/nginx/sites-available/tasknexus 
+        owner: root 
+        group: root 
+        mode: "0644"
+      notify: Reload Nginx 
+
+    - name: Enable TaskNexus Nginx site 
+      ansible.builtin.file:
+        src: /etc/nginx/sites-available/tasknexus 
+        dest: /etc/nginx/sites-enabled/tasknexus 
+        state: link
+      notify: Reload Nginx 
+
+    - name: Validate Nginx configuration 
+      ansible.builtin.command: nginx -t 
+      changed_when: false 
+
+    - name: Ensure Nginx is running 
+      ansible.builtin.service:
+        name: nginx 
+        state: started 
+        enabled: true 
+
+  handlers:
+    - name: Reload Nginx 
+      ansible.builtin.service:
+        name: nginx 
+        state: reloaded 
